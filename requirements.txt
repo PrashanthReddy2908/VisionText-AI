@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+python-multipart
+python-dotenv
+openai
+pydantic
+pillow
+httpx
+pytest
+google-genai
+pwdlib[argon2]
+pydantic[email]
+aiosmtplib
