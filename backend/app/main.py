@@ -33,7 +33,10 @@ app.add_middleware(
 @app.on_event("startup")
 async def startup():
     initialize_database()
-    await ensure_ollama_running()
+    try:
+        await ensure_ollama_running()
+    except RuntimeError as error:
+        print(f"Ollama unavailable: {error}")
 
 # Serve uploaded images
 app.mount(

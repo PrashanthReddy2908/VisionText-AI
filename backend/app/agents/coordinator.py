@@ -9,9 +9,9 @@ class CoordinatorAgent:
     def __init__(self, provider: str = "ollama"):
         provider = provider.strip().lower()
 
-        if provider not in ("ollama", "claude"):
+        if provider not in ("ollama", "claude", "openai"):
             raise ValueError(
-                "Supported providers are Ollama and Claude."
+                "Supported providers are Ollama, Claude, and OpenAI."
             )
 
         self.provider = provider

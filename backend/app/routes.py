@@ -4,6 +4,7 @@ from typing import Optional
 from datetime import datetime, timezone
 import sqlite3
 import hashlib
+import httpx
 
 from .database import( 
     create_user,
@@ -733,6 +734,41 @@ async def analyze_image_endpoint(
 
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
+
+    except httpx.RequestError as error:
+        print("IMAGE ANALYSIS PROVIDER CONNECTION ERROR:", repr(error))
+        if provider.strip().lower() == "ollama":
+            detail = (
+                "Ollama is unavailable at localhost:11434. Install and start "
+                "Ollama, then pull the qwen2.5vl:3b model, or select a "
+                "configured OpenAI or Claude provider."
+            )
+        else:
+            detail = "The selected AI provider could not be reached."
+        raise HTTPException(status_code=503, detail=detail) from error
+
+    except RuntimeError as error:
+        if "API_KEY is not configured." in str(error):
+            provider_keys = {
+                "openai": "OPENAI_API_KEY",
+                "claude": "ANTHROPIC_API_KEY",
+            }
+            required_key = provider_keys.get(provider.strip().lower())
+            if required_key:
+                raise HTTPException(
+                    status_code=503,
+                    detail=(
+                        f"The {provider.strip()} provider is not configured. "
+                        f"Set {required_key} in the project .env file and "
+                        "restart the API."
+                    ),
+                ) from error
+
+        print("IMAGE ANALYSIS ERROR:", repr(error))
+        raise HTTPException(
+            status_code=500,
+            detail="Image analysis failed. Check the server terminal.",
+        ) from error
 
     except Exception as error:
         print("IMAGE ANALYSIS ERROR:", repr(error))
